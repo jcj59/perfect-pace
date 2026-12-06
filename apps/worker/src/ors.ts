@@ -2,7 +2,7 @@
  * The hosted OpenRouteService (ORS) implementation of `RoutingProvider`, used by `/api/route`.
  *
  * It calls the directions endpoint in GeoJSON format
- * (`POST /v2/directions/{profile}/geojson`) with turn-by-turn instructions turned off, and maps
+ * (`POST {ORS_BASE_URL}/v2/directions/{profile}/geojson`) with turn-by-turn instructions turned off, and maps
  * every failure to a `RoutingError` with a stable code. ORS answers errors as
  * `{ error: { code, message } }` with internal codes in the 2000s (2009: no route between the
  * points, 2010: no routable point near a coordinate, 2004: a limit such as distance exceeded); the
@@ -20,7 +20,8 @@ import {
   polylineLengthM,
 } from "@pp/core";
 
-export const ORS_BASE_URL = "https://api.openrouteservice.org";
+/** HeiGIT retired api.openrouteservice.org (HTTP 410 since 2026-11-24); the API now lives under api.heigit.org. */
+export const ORS_BASE_URL = "https://api.heigit.org/openrouteservice";
 
 /** How long to wait for ORS before answering `upstream_unavailable`. */
 export const ORS_TIMEOUT_MS = 10_000;

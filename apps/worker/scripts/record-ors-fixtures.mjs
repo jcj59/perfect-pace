@@ -8,7 +8,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const DIR = fileURLToPath(new URL("../test/fixtures/ors/", import.meta.url));
-const URL_FOOT = "https://api.openrouteservice.org/v2/directions/foot-walking/geojson";
+const URL_FOOT = "https://api.heigit.org/openrouteservice/v2/directions/foot-walking/geojson";
 
 const key = process.env.ORS_API_KEY?.trim();
 if (!key) {
