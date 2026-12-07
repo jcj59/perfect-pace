@@ -58,3 +58,18 @@ export function markTime(page: Page, name: string): Promise<number | null> {
 export function hasHorizontalScroll(page: Page): Promise<boolean> {
   return page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
 }
+
+/**
+ * Before axe runs in Firefox: Playwright's Firefox crashes its page when axe reads ARIA element
+ * reflection (`ariaLabelledByElements` and the like) on some of the panel's sections; a fresh copy
+ * of the same markup does not. Without the properties axe reads the attributes instead, which is
+ * the same check: https://github.com/jcj59/perfect-pace/issues/42. Call it before the page opens.
+ */
+export async function withoutAriaReflectionInFirefox(page: Page, browserName: string): Promise<void> {
+  if (browserName !== "firefox") return;
+  await page.addInitScript(() => {
+    for (const name of Object.getOwnPropertyNames(Element.prototype)) {
+      if (/^aria\w+Elements?$/.test(name)) delete (Element.prototype as unknown as Record<string, unknown>)[name];
+    }
+  });
+}
