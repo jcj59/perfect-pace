@@ -14,7 +14,7 @@
     }
   },
   "upstream": {
-    "url": "https://api.openrouteservice.org/v2/directions/foot-walking/geojson",
+    "url": "https://api.heigit.org/openrouteservice/v2/directions/foot-walking/geojson",
     "body": {
       "coordinates": [
         [-70, 40.5],
