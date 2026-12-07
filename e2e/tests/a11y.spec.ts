@@ -1,23 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { openApp, type ColorScheme } from "../support/app.ts";
+import { openApp, withoutAriaReflectionInFirefox, type ColorScheme } from "../support/app.ts";
 import { corpusPath, expectRouteDrawn, invalidPath, uploadGpx } from "../support/course.ts";
 import { ITHACA, addPoints, expectLegsSettled, startDrawing, tabToMap } from "../support/draw.ts";
 import { enterGoal, planBoston } from "../support/plan.ts";
 import { openReportDialog, stubReport } from "../support/report.ts";
 
-// Playwright's Firefox crashes its page when axe reads ARIA element reflection
-// (`ariaLabelledByElements` and the like) on some of the panel's sections; a fresh copy of the
-// same markup does not. Without the properties axe reads the attributes instead, which is the same
-// check: https://github.com/jcj59/perfect-pace/issues/42
-test.beforeEach(async ({ page, browserName }) => {
-  if (browserName !== "firefox") return;
-  await page.addInitScript(() => {
-    for (const name of Object.getOwnPropertyNames(Element.prototype)) {
-      if (/^aria\w+Elements?$/.test(name)) delete (Element.prototype as unknown as Record<string, unknown>)[name];
-    }
-  });
-});
+test.beforeEach(({ page, browserName }) => withoutAriaReflectionInFirefox(page, browserName));
 
 for (const scheme of ["light", "dark"] satisfies ColorScheme[]) {
   test(`empty state has no axe violations, ${scheme}`, async ({ page }) => {

@@ -2,14 +2,19 @@ import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { encodeSharedCourse, parseGpx, simplifyForShare } from "../../packages/core/src/index.ts";
-import { hasHorizontalScroll, openApp } from "../support/app.ts";
+import { hasHorizontalScroll, openApp, withoutAriaReflectionInFirefox } from "../support/app.ts";
 import { METERS_PER_MILE, corpusPath, expectRouteDrawn, isPhone, uploadGpx } from "../support/course.ts";
 import { ITHACA } from "../support/draw.ts";
 import { changePlan, expectPlanSettled, planBoston, planRenderedAt, seconds } from "../support/plan.ts";
 import { copyShareLink, downloadFrom, freshContext, openLink } from "../support/share.ts";
 
 // B11: plan types (Optimal, Even, Splits, Custom) and the Segments | Splits table views.
-test.use({ permissions: ["clipboard-read", "clipboard-write"], geolocation: ITHACA });
+// Only Chromium has clipboard permissions (Playwright rejects them elsewhere): see share.spec.ts.
+test.use({
+  geolocation: ITHACA,
+  permissions: async ({ browserName }, use) =>
+    use(browserName === "chromium" ? ["clipboard-read", "clipboard-write"] : []),
+});
 
 /** Boston's length as the app measures it (the golden snapshot's resampled profile ends there). */
 interface PlanTypesGolden {
@@ -183,6 +188,10 @@ test.describe("custom breakpoints by mouse", () => {
 
 test.describe("custom breakpoints by touch", () => {
   test.skip(({ page }) => !isPhone(page), "phone touch");
+  test.skip(
+    ({ browserName }) => browserName !== "chromium",
+    "touch drags go through CDP, Chromium only: https://github.com/jcj59/perfect-pace/issues/42",
+  );
 
   test("are placed by tapping the chart and dragged to move", async ({ page }) => {
     await planBoston(page);
@@ -402,7 +411,9 @@ test("a reload brings back the plan type, its inputs and the table view", async 
 
 test("the plan types fit the panel and the sheet with no horizontal scroll, and have no axe violations", async ({
   page,
+  browserName,
 }) => {
+  await withoutAriaReflectionInFirefox(page, browserName);
   await planBoston(page);
   for (const name of ["Even pace", "Splits", "Custom"] as const) {
     await choosePlanType(page, name);

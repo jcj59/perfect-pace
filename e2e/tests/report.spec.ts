@@ -20,10 +20,14 @@ async function loadBoston(page: Page): Promise<void> {
 /** An uncaught error and an unhandled rejection, as the app's own code would raise them. */
 async function raiseErrors(page: Page): Promise<void> {
   await page.evaluate(() => {
+    // In separate tasks, so they arrive in this order on every engine: within one task, WebKit
+    // reports the rejection before the error.
     setTimeout(() => {
       throw new Error("e2e uncaught error");
     });
-    void Promise.reject(new Error("e2e unhandled rejection"));
+    setTimeout(() => {
+      void Promise.reject(new Error("e2e unhandled rejection"));
+    });
   });
   // Let both reach the page's handlers.
   await page.waitForTimeout(50);
