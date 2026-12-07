@@ -9,7 +9,12 @@ import { changePlan, expectPlanSettled, planBoston, planRenderedAt, seconds } fr
 import { copyShareLink, downloadFrom, freshContext, openLink } from "../support/share.ts";
 
 // B11: plan types (Optimal, Even, Splits, Custom) and the Segments | Splits table views.
-test.use({ permissions: ["clipboard-read", "clipboard-write"], geolocation: ITHACA });
+// Only Chromium has clipboard permissions (Playwright rejects them elsewhere): see share.spec.ts.
+test.use({
+  geolocation: ITHACA,
+  permissions: async ({ browserName }, use) =>
+    use(browserName === "chromium" ? ["clipboard-read", "clipboard-write"] : []),
+});
 
 /** Boston's length as the app measures it (the golden snapshot's resampled profile ends there). */
 interface PlanTypesGolden {
